@@ -37,15 +37,24 @@ class WebViewViewModel @Inject constructor(
     }
 
     fun onPageStarted() {
+        val current = _webViewState.value
+        if (current is WebViewState.ContentGate || current is WebViewState.Error) return
+        _webViewState.value = WebViewState.Loading
+    }
+
+    fun startLoading() {
         _webViewState.value = WebViewState.Loading
     }
 
     fun onPageFinished(url: String, title: String?) {
+        val current = _webViewState.value
+        if (current is WebViewState.ContentGate || current is WebViewState.Error) return
         _webViewState.value = WebViewState.Success(title.orEmpty())
         analyticsTracker.track("url_loaded", url)
     }
 
     fun onPageError(url: String, description: String) {
+        if (_webViewState.value is WebViewState.ContentGate) return
         _webViewState.value = WebViewState.Error(description)
         analyticsTracker.track("load_error", url)
     }

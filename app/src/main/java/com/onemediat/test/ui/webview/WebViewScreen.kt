@@ -215,7 +215,7 @@ fun WebViewScreen(
                 is WebViewState.Error -> ErrorView(
                     message = state.message,
                     onRetry = {
-                        viewModel.onPageStarted()
+                        viewModel.startLoading()
                         webViewRef?.reload()
                     },
                     onBack = onNavigateBack,
